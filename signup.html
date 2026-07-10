@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodHub - Sign Up</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      background:url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600') no-repeat center center/cover;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:20px;
+    }
+
+    .signup-container{
+      background:rgba(255,255,255,0.95);
+      padding:35px;
+      width:400px;
+      border-radius:15px;
+      box-shadow:0 0 20px rgba(0,0,0,0.3);
+    }
+
+    .logo{
+      text-align:center;
+      color:#ff4d4d;
+      font-size:32px;
+      font-weight:bold;
+      margin-bottom:10px;
+    }
+
+    h2{
+      text-align:center;
+      margin-bottom:20px;
+      color:#333;
+    }
+
+    .input-group{ margin-bottom:15px; }
+
+    .input-group label{
+      display:block;
+      margin-bottom:5px;
+      font-weight:bold;
+    }
+
+    .input-group input{
+      width:100%;
+      padding:10px;
+      border:1px solid #ccc;
+      border-radius:5px;
+    }
+
+    .btn{
+      width:100%;
+      background:#ff4d4d;
+      color:white;
+      border:none;
+      padding:12px;
+      font-size:16px;
+      border-radius:5px;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .btn:hover{ background:#e63939; }
+
+    .login-link{
+      text-align:center;
+      margin-top:15px;
+    }
+
+    .login-link a{
+      color:#ff4d4d;
+      text-decoration:none;
+      font-weight:bold;
+    }
+
+    #signupError{
+      margin-top:12px;
+      color:#e63939;
+      font-size:13px;
+      text-align:center;
+      min-height:18px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="signup-container">
+    <div class="logo">🍔 FoodHub</div>
+
+    <h2>Create Account</h2>
+
+    <form method="POST" action="../api/signup.php" id="signupForm" autocomplete="on">
+      <div class="input-group">
+        <label for="fullName">Full Name</label>
+        <input type="text" id="fullName" name="name" placeholder="Enter your full name" required autocomplete="name">
+      </div>
+
+      <div class="input-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="Enter your email" required autocomplete="email">
+      </div>
+
+      <div class="input-group">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required autocomplete="tel">
+      </div>
+
+      <div class="input-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Create password" required autocomplete="new-password">
+      </div>
+
+      <div class="input-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword" name="confirm_password" placeholder="Confirm password" required autocomplete="new-password">
+      </div>
+
+      <button type="submit" class="btn">Sign Up</button>
+
+      <div id="signupError"></div>
+
+      <div class="login-link">
+        Already have an account?
+        <a href="login.html">Login</a>
+      </div>
+    </form>
+    <script>
+      const signupForm = document.getElementById('signupForm');
+      const signupError = document.getElementById('signupError');
+
+      signupForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        signupError.textContent = '';
+
+        const password = signupForm.password.value;
+        const confirmPassword = signupForm.confirm_password.value;
+        if (password !== confirmPassword) {
+          signupError.textContent = 'Passwords do not match';
+          return;
+        }
+        if (password.length < 6) {
+          signupError.textContent = 'Password must be at least 6 characters';
+          return;
+        }
+
+        const submitButton = signupForm.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        submitButton.textContent = 'Creating account...';
+
+        try {
+          const apiUrl = new URL('../api/signup.php', window.location.href).href;
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            body: new FormData(signupForm)
+          });
+          const data = await response.json();
+          if (response.ok && data.ok) {
+            window.location.href = 'login.html';
+            return;
+          }
+          signupError.textContent = data.error || 'Signup failed. Please try again.';
+        } catch (err) {
+          signupError.textContent = 'Unable to sign up right now. Please try again later.';
+          console.error(err);
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = 'Sign Up';
+        }
+      });
+    </script>
+  </div>
+</body>
+</html>
+

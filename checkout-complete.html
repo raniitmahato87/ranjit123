@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - FoodHub Nepal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+        }
+
+        .checkout-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 2px solid rgb(31, 102, 52);
+            padding-bottom: 10px;
+        }
+
+        .cart-items {
+            margin-bottom: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-details {
+            flex: 1;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .item-price {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .item-quantity {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-right: 10px;
+        }
+
+        .qty-btn {
+            background: #ddd;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .qty-btn:hover {
+            background: #ccc;
+        }
+
+        .item-total {
+            font-weight: 700;
+            color: rgb(31, 102, 52);
+            width: 80px;
+            text-align: right;
+        }
+
+        .cart-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: rgb(31, 102, 52);
+            box-shadow: 0 0 0 3px rgba(31, 102, 52, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .pricing-summary {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .price-row.total {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            border-top: 2px solid #ddd;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .payment-option {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .payment-option:hover {
+            border-color: rgb(31, 102, 52);
+            background: #f0f9f0;
+        }
+
+        .payment-option input[type="radio"] {
+            display: none;
+        }
+
+        .payment-option input[type="radio"]:checked + label {
+            background: rgb(31, 102, 52);
+            color: white;
+        }
+
+        .payment-option.selected {
+            border-color: rgb(31, 102, 52);
+            background: #f0f9f0;
+        }
+
+        .btn-place-order {
+            width: 100%;
+            padding: 15px;
+            background: rgb(31, 102, 52);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 20px;
+        }
+
+        .btn-place-order:hover {
+            background: #1f6634;
+        }
+
+        .btn-place-order:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .error-message {
+            color: red;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid rgb(31, 102, 52);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .checkout-container {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .payment-methods {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="navbar"></div>
+
+    <div class="checkout-container">
+        <!-- Cart Summary -->
+        <div class="section">
+            <h2 class="section-title">Order Summary</h2>
+            <div id="cartContainer" class="cart-items">
+                <div class="cart-empty">No items in cart</div>
+            </div>
+
+            <div class="pricing-summary">
+                <div class="price-row">
+                    <span>Subtotal:</span>
+                    <span id="subtotal">Rs. 0</span>
+                </div>
+                <div class="price-row">
+                    <span>Delivery Fee:</span>
+                    <span id="deliveryFee">Rs. 0</span>
+                </div>
+                <div class="price-row">
+                    <span>Tax (13%):</span>
+                    <span id="tax">Rs. 0</span>
+                </div>
+                <div class="price-row total">
+                    <span>Total:</span>
+                    <span id="total">Rs. 0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Checkout Form -->
+        <div class="section">
+            <h2 class="section-title">Delivery & Payment</h2>
+
+            <form id="checkoutForm">
+                <div class="form-group">
+                    <label>Select Restaurant</label>
+                    <select id="restaurantId" required onchange="updateDeliveryFee()">
+                        <option value="">Choose a restaurant...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="customerName">Full Name</label>
+                    <input type="text" id="customerName" name="customer_name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="customerPhone">Phone Number</label>
+                    <input type="tel" id="customerPhone" name="customer_phone" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="deliveryAddress">Delivery Address</label>
+                    <textarea id="deliveryAddress" name="delivery_address" placeholder="Street address..." required></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="deliveryCity">City</label>
+                        <input type="text" id="deliveryCity" name="delivery_city" value="Kathmandu">
+                    </div>
+                    <div class="form-group">
+                        <label for="postalCode">Postal Code</label>
+                        <input type="text" id="postalCode" name="postal_code">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="specialInstructions">Special Instructions</label>
+                    <textarea id="specialInstructions" name="special_instructions" placeholder="Any special requests..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <div class="payment-methods">
+                        <div class="payment-option selected" onclick="selectPayment('cash')">
+                            <input type="radio" id="cash" name="payment_method" value="cash" checked>
+                            <label for="cash">💵 Cash on Delivery</label>
+                        </div>
+                        <div class="payment-option" onclick="selectPayment('card')">
+                            <input type="radio" id="card" name="payment_method" value="card">
+                            <label for="card">💳 Card</label>
+                        </div>
+                        <div class="payment-option" onclick="selectPayment('online')">
+                            <input type="radio" id="online" name="payment_method" value="online">
+                            <label for="online">📱 Online</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Processing order...</p>
+                </div>
+
+                <button type="submit" class="btn-place-order" id="submitBtn">Place Order</button>
+                <div class="error-message" id="formError"></div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Load navbar
+        fetch('navbar.html')
+            .then(r => r.text())
+            .then(html => {
+                document.getElementById('navbar').innerHTML = html;
+                const scripts = document.querySelectorAll('#navbar script');
+                scripts.forEach(script => {
+                    eval(script.textContent);
+                });
+            });
+
+        let cartData = [];
+        let restaurants = [];
+
+        async function loadCart() {
+            try {
+                const response = await fetch('../api/cart.php');
+                const data = await response.json();
+
+                if (data.ok && data.data.length > 0) {
+                    cartData = data.data;
+                    displayCart();
+                    loadRestaurants();
+                } else {
+                    document.getElementById('cartContainer').innerHTML = '<div class="cart-empty">No items in cart</div>';
+                }
+            } catch (error) {
+                console.error('Error loading cart:', error);
+            }
+        }
+
+        function displayCart() {
+            const html = cartData.map(restaurant => {
+                return restaurant.items.map(item => `
+                    <div class="cart-item">
+                        <div class="item-details">
+                            <div class="item-name">${item.name}</div>
+                            <div class="item-price">Rs. ${item.price} × ${item.quantity}</div>
+                        </div>
+                        <div class="item-quantity">
+                            <button class="qty-btn" onclick="updateQuantity(${item.cart_id}, ${item.quantity - 1})">−</button>
+                            <span>${item.quantity}</span>
+                            <button class="qty-btn" onclick="updateQuantity(${item.cart_id}, ${item.quantity + 1})">+</button>
+                        </div>
+                        <div class="item-total">Rs. ${(item.price * item.quantity).toFixed(2)}</div>
+                    </div>
+                `).join('');
+            }).join('');
+
+            document.getElementById('cartContainer').innerHTML = html;
+            updatePricing();
+        }
+
+        async function loadRestaurants() {
+            try {
+                const response = await fetch('../api/restaurants.php');
+                const data = await response.json();
+
+                if (data.ok) {
+                    restaurants = data.data;
+                    const select = document.getElementById('restaurantId');
+                    restaurants.forEach(restaurant => {
+                        const option = document.createElement('option');
+                        option.value = restaurant.restaurant_id;
+                        option.textContent = restaurant.name;
+                        select.appendChild(option);
+                    });
+
+                    // Select first restaurant from cart if available
+                    if (cartData.length > 0) {
+                        select.value = cartData[0].restaurant_id;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading restaurants:', error);
+            }
+        }
+
+        function updateDeliveryFee() {
+            updatePricing();
+        }
+
+        function updatePricing() {
+            let subtotal = 0;
+            cartData.forEach(restaurant => {
+                restaurant.items.forEach(item => {
+                    subtotal += item.price * item.quantity;
+                });
+            });
+
+            const restaurantId = document.getElementById('restaurantId').value;
+            const restaurant = restaurants.find(r => r.restaurant_id == restaurantId);
+            const deliveryFee = restaurant ? restaurant.delivery_fee : 0;
+            const tax = subtotal * 0.13;
+            const total = subtotal + deliveryFee + tax;
+
+            document.getElementById('subtotal').textContent = 'Rs. ' + subtotal.toFixed(2);
+            document.getElementById('deliveryFee').textContent = 'Rs. ' + deliveryFee.toFixed(2);
+            document.getElementById('tax').textContent = 'Rs. ' + tax.toFixed(2);
+            document.getElementById('total').textContent = 'Rs. ' + total.toFixed(2);
+        }
+
+        async function updateQuantity(cartId, newQuantity) {
+            try {
+                const response = await fetch('../api/cart.php', {
+                    method: 'PUT',
+                    body: JSON.stringify({ cart_id: cartId, quantity: newQuantity })
+                });
+
+                if (response.ok) {
+                    loadCart();
+                    window.updateCartCountEvent?.();
+                }
+            } catch (error) {
+                console.error('Error updating cart:', error);
+            }
+        }
+
+        function selectPayment(method) {
+            document.querySelectorAll('.payment-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+        }
+
+        document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (cartData.length === 0) {
+                document.getElementById('formError').textContent = 'Your cart is empty';
+                document.getElementById('formError').style.display = 'block';
+                return;
+            }
+
+            const restaurantId = document.getElementById('restaurantId').value;
+            const customerName = document.getElementById('customerName').value.trim();
+            const customerPhone = document.getElementById('customerPhone').value.trim();
+            const deliveryAddress = document.getElementById('deliveryAddress').value.trim();
+            const deliveryCity = document.getElementById('deliveryCity').value.trim();
+            const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+            const specialInstructions = document.getElementById('specialInstructions').value.trim();
+
+            if (!restaurantId || !customerName || !customerPhone || !deliveryAddress) {
+                document.getElementById('formError').textContent = 'Please fill all required fields';
+                document.getElementById('formError').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('formError').style.display = 'none';
+
+            try {
+                const selectedRestaurant = cartData.find(r => r.restaurant_id == restaurantId);
+                const items = selectedRestaurant ? selectedRestaurant.items.map(item => ({
+                    food_id: item.food_id,
+                    quantity: item.quantity
+                })) : [];
+
+                const response = await fetch('../api/order.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        restaurant_id: parseInt(restaurantId),
+                        customer_name: customerName,
+                        customer_phone: customerPhone,
+                        delivery_address: deliveryAddress,
+                        delivery_city: deliveryCity,
+                        payment_method: paymentMethod,
+                        special_instructions: specialInstructions,
+                        items: items
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.ok) {
+                    // Clear cart
+                    await fetch('../api/cart.php', { method: 'DELETE' });
+                    localStorage.removeItem('cartItems');
+                    window.updateCartCountEvent?.();
+
+                    alert('Order placed successfully! Order #' + data.order_number);
+                    window.location.href = `order_status.html?order_id=${data.order_id}`;
+                } else {
+                    document.getElementById('formError').textContent = data.error || 'Order failed';
+                    document.getElementById('formError').style.display = 'block';
+                }
+            } catch (error) {
+                document.getElementById('formError').textContent = 'An error occurred';
+                document.getElementById('formError').style.display = 'block';
+                console.error('Error:', error);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('submitBtn').disabled = false;
+            }
+        });
+
+        loadCart();
+    </script>
+</body>
+</html>

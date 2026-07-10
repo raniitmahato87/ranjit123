@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8" /><title>Auth Test</title></head>
+<body>
+<h3>Use browser devtools console to inspect responses.</h3>
+<script>
+(async () => {
+  // Change these for testing
+  const email = 'test@example.com';
+  const password = '123456';
+  const name = 'Test User';
+  const phone = '9876543210';
+
+  // Signup
+  try {
+    const fd = new FormData();
+    fd.append('name', name);
+    fd.append('email', email);
+    fd.append('phone', phone);
+    fd.append('password', password);
+    fd.append('confirm_password', password);
+
+    const r1 = await fetch('api/signup.php', { method: 'POST', body: fd });
+    const t1 = await r1.text();
+    console.log('signup status', r1.status, 'body', t1);
+  } catch (e) { console.error(e); }
+
+  // Login
+  try {
+    const fd2 = new FormData();
+    fd2.append('email', email);
+    fd2.append('password', password);
+
+    const r2 = await fetch('api/login.php', { method: 'POST', body: fd2 });
+    const t2 = await r2.text();
+    console.log('login status', r2.status, 'body', t2);
+  } catch (e) { console.error(e); }
+})();
+</script>
+</body>
+</html>
+

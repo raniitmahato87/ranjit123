@@ -1,0 +1,346 @@
+
+<style>
+  .navbar {
+    background: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 40px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+  }
+
+  .navbar .logo {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    text-decoration: none;
+    color: rgb(31, 102, 52);
+  }
+
+  .navbar .logo img {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+  }
+
+  .navbar .logo h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    color: rgb(31, 102, 52);
+  }
+
+  .nav-menu {
+    display: flex;
+    gap: 30px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+  }
+
+  .nav-menu a {
+    text-decoration: none;
+    color: #333;
+    font-weight: 600;
+    transition: 0.3s;
+    padding: 8px 0;
+    border-bottom: 3px solid transparent;
+    display: inline-block;
+  }
+
+  .nav-menu a:hover {
+    color: rgb(31, 102, 52);
+  }
+
+  .nav-menu a.active {
+    color: rgb(31, 102, 52);
+    border-bottom-color: rgb(31, 102, 52);
+  }
+
+  .auth-buttons {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+  }
+
+  .btn-small {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: 0.3s;
+    font-size: 14px;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-login {
+    background: transparent;
+    color: rgb(31, 102, 52);
+    border: 2px solid rgb(31, 102, 52);
+  }
+
+  .btn-login:hover {
+    background: rgb(31, 102, 52);
+    color: white;
+  }
+
+  .btn-signup {
+    background: rgb(31, 102, 52);
+    color: white;
+  }
+
+  .btn-signup:hover {
+    background: #1f6634;
+  }
+
+  .btn-admin {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    background: #444;
+    color: white;
+    text-decoration: none;
+    font-weight: 700;
+    transition: 0.3s;
+  }
+
+  .btn-admin:hover {
+    background: #333;
+  }
+
+  .user-menu {
+    position: relative;
+  }
+
+  .user-menu .btn-user {
+    background: rgb(31, 102, 52);
+    color: white;
+    padding: 8px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: none;
+    font-weight: 600;
+  }
+
+  .dropdown-menu {
+    display: none;
+    position: absolute;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    top: 100%;
+    right: 0;
+    min-width: 180px;
+    z-index: 1001;
+  }
+
+  .dropdown-menu.show {
+    display: block;
+  }
+
+  .dropdown-menu a {
+    display: block;
+    padding: 12px 20px;
+    color: #333;
+    text-decoration: none;
+    border: none;
+    text-align: left;
+    font-weight: 500;
+  }
+
+  .dropdown-menu a:hover {
+    background: #f5f5f5;
+  }
+
+  .dropdown-menu a.logout {
+    color: red;
+  }
+
+  .cart-icon {
+    position: relative;
+    cursor: pointer;
+    font-size: 24px;
+    color: rgb(31, 102, 52);
+  }
+
+  .cart-count {
+    position: absolute;
+    top: -8px;
+    right: -10px;
+    background: red;
+    color: white;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+  }
+
+  @media (max-width: 768px) {
+    .navbar {
+      flex-wrap: wrap;
+      padding: 10px 20px;
+    }
+
+    .nav-menu {
+      gap: 15px;
+      font-size: 14px;
+    }
+
+    .auth-buttons {
+      gap: 10px;
+    }
+
+    .btn-small {
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+  }
+</style>
+
+<div class="navbar" id="sharedNavbar">
+  <a href="home.html" class="logo">
+    <h1>🍔 FoodHub Nepal</h1>
+  </a>
+
+  <ul class="nav-menu">
+    <li><a href="home.html" data-nav="home">Home</a></li>
+    <li><a href="restaurants.html" data-nav="restaurants">Restaurants</a></li>
+    <li><a href="menu.html" data-nav="menu">Menu</a></li>
+    <li><a href="contact.html" data-nav="contact">Contact</a></li>
+  </ul>
+
+  <div class="auth-buttons">
+    <div class="cart-icon" onclick="window.location.href='order.html'">
+      🛒
+      <span class="cart-count" id="cartCount" style="display: none;">0</span>
+    </div>
+
+    <div id="adminSection">
+      <a href="../admin/login.php" class="btn-small btn-admin">Admin</a>
+    </div>
+    
+    <div id="authSection">
+      <a href="login.html" class="btn-small btn-login">Login</a>
+      <a href="signup.html" class="btn-small btn-signup">Sign Up</a>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  await updateNavbar();
+  updateCartCount();
+  
+  // Update navbar on every page change
+  document.addEventListener('sessionChange', updateNavbar);
+});
+
+async function updateNavbar() {
+  try {
+    const response = await fetch('../api/session.php');
+    const data = await response.json();
+    
+    const authSection = document.getElementById('authSection');
+    
+    if (data.logged_in) {
+      authSection.innerHTML = `
+        <div class="user-menu">
+          <button class="btn-user" onclick="toggleUserMenu()">👤 ${data.user_name}</button>
+          <div class="dropdown-menu" id="userDropdown">
+            <a href="profile.html">Profile</a>
+            <a href="profile.html#orders">My Orders</a>
+            <a href="#" onclick="logout(); return false;" class="logout">Logout</a>
+          </div>
+        </div>
+      `;
+    } else {
+      authSection.innerHTML = `
+        <a href="login.html" class="btn-small btn-login">Login</a>
+        <a href="signup.html" class="btn-small btn-signup">Sign Up</a>
+      `;
+    }
+  } catch (error) {
+    console.error('Failed to update navbar:', error);
+  }
+}
+
+function toggleUserMenu() {
+  const dropdown = document.getElementById('userDropdown');
+  dropdown.classList.toggle('show');
+  
+  // Close on outside click
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.user-menu')) {
+      dropdown.classList.remove('show');
+    }
+  });
+}
+
+async function logout() {
+  try {
+    await fetch('../api/logout.php', { method: 'POST' });
+    window.location.href = 'home.html';
+  } catch (error) {
+    console.error('Logout failed:', error);
+  }
+}
+
+function updateCartCount() {
+  const cartItems = localStorage.getItem('cartItems');
+  const items = cartItems ? JSON.parse(cartItems) : [];
+  const total = items.reduce((sum, item) => sum + (item.quantity || 1), 0);
+  
+  const cartCount = document.getElementById('cartCount');
+  if (total > 0) {
+    cartCount.textContent = total;
+    cartCount.style.display = 'flex';
+  } else {
+    cartCount.style.display = 'none';
+  }
+}
+
+// Update cart count when items are added
+window.updateCartCountEvent = () => updateCartCount();
+</script>
+<script>
+  (function(){
+    // Active link based on current page
+    var links = document.querySelectorAll('#sharedNavbar .nav-menu a');
+    var path = (window.location && window.location.pathname) ? window.location.pathname : '';
+
+    // For file names like "order now.html" ensure matching works
+    var current = path.split('/').pop();
+
+    links.forEach(function(a){
+      var href = a.getAttribute('href') || '';
+      // compare only filename part
+      var hrefName = href.split('/').pop();
+      if(current && hrefName === current){
+        a.classList.add('active');
+      }
+    });
+
+    // If opened as plain files, pathname may be empty; fallback: match by document title or URL
+    if(!path || current === ''){
+      var url = (window.location && window.location.href) ? window.location.href : '';
+      links.forEach(function(a){
+        var hrefName = (a.getAttribute('href') || '').split('/').pop();
+        if(url.indexOf(hrefName) !== -1){
+          a.classList.add('active');
+        }
+      });
+    }
+  })();
+</script>
+

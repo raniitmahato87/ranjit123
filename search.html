@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search - FoodHub Nepal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            color: #222;
+        }
+
+        .page {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .topbar a {
+            color: #198754;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            color: #198754;
+        }
+
+        .topbar p {
+            margin: 0;
+            color: #555;
+        }
+
+        .search-panel {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+            margin-bottom: 24px;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        #searchBox {
+            flex: 1;
+            min-width: 0;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 6px;
+            padding: 0 22px;
+            background: #198754;
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        #suggestions {
+            margin-top: 10px;
+        }
+
+        #results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+        }
+
+        .result-item {
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 18px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        .result-item h3 {
+            margin: 0 0 8px;
+            color: #198754;
+        }
+
+        .result-item p {
+            margin: 8px 0;
+            color: #555;
+        }
+
+        .result-item a {
+            display: inline-block;
+            margin-top: 10px;
+            color: #198754;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        @media (max-width: 640px) {
+            .search-row {
+                flex-direction: column;
+            }
+
+            .btn {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<main class="page">
+    <div class="topbar">
+        <div>
+            <h1>Search FoodHub</h1>
+            <p>Find available menu items and restaurants.</p>
+        </div>
+        <a href="home.html">Back Home</a>
+    </div>
+
+    <section class="search-panel">
+        <form id="searchForm" class="search-row">
+            <input type="text" id="searchBox" placeholder="Search pizza, momo, restaurant name..." autocomplete="off">
+            <button type="submit" class="btn">Search</button>
+        </form>
+
+        <div id="suggestions"></div>
+    </section>
+
+    <div id="results"></div>
+</main>
+
+<script src="../assets/js/search.js"></script>
+</body>
+</html>

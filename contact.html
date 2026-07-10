@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title></title>
+
+<style>
+body { 
+  font-family: Arial, sans-serif; 
+  background: #f8f9fa; 
+  margin: 0; 
+}
+
+/* HEADER */
+header { 
+  background: #ff3c3c; 
+  color: white; 
+  padding: 15px 30px; 
+  display: flex; 
+  justify-content: space-between; 
+  align-items: center; 
+}
+
+.logo { 
+  display: flex; 
+  align-items: center; 
+}
+
+.logo img { 
+  height: 45px; 
+  margin-right: 10px; 
+  border-radius: 5px;
+}
+
+.logo h1 { 
+  margin: 0; 
+  font-size: 22px; 
+}
+
+nav a { 
+  color: white; 
+  text-decoration: none; 
+  margin: 0 10px; 
+  font-weight: bold; 
+}
+
+nav a.active { 
+  border-bottom: 2px solid white; 
+}
+
+nav a:hover { 
+  text-decoration: underline; 
+}
+
+/* BODY */
+.container { 
+  width: 90%; 
+  margin: 30px auto; 
+}
+
+h2 { 
+  color: #333; 
+}
+
+.contact-info { 
+  margin-bottom: 20px; 
+}
+
+.contact-info p { 
+  margin: 5px 0; 
+  color: #555; 
+}
+
+/* FORM */
+form { 
+  background: white; 
+  padding: 20px; 
+  border-radius: 8px; 
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1); 
+}
+
+label { 
+  display: block; 
+  margin: 10px 0 5px; 
+  color: #444; 
+}
+
+input, textarea { 
+  width: 100%; 
+  padding: 10px; 
+  border: 1px solid #ccc; 
+  border-radius: 5px; 
+}
+
+textarea { 
+  height: 120px; 
+}
+
+button { 
+  background: #ff3c3c; 
+  color: white; 
+  padding: 10px 20px; 
+  border: none; 
+  border-radius: 5px; 
+  cursor: pointer; 
+  margin-top: 10px; 
+}
+
+button:hover { 
+  background: #e63232; 
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- HEADER (Shared Navbar) -->
+<div id="navbar"></div>
+<script src="../assets/js/shared-navbar-loader.js"></script>
+
+
+<!-- CONTENT -->
+<div class="container">
+  <h2>📞 Contact Us</h2>
+
+  <div class="contact-info">
+    <p><strong>Address:</strong> Butwal, Lumbini, Nepal</p>
+    <p><strong>Phone:</strong> +977-9820677652</p>
+    <p><strong>Email:</strong> info@foodhubnepal.com</p>
+  </div>
+
+  <form onsubmit="submitForm(event)">
+    <label>Your Name</label>
+    <input type="text" id="name" required>
+
+    <label>Your Email</label>
+    <input type="email" id="email" required>
+
+    <label>Message</label>
+    <textarea id="message" required></textarea>
+
+    <button type="submit">Send Message</button>
+  </form>
+</div>
+
+<script>
+function submitForm(event) {
+  event.preventDefault();
+  alert("✅ Thank you! Your message has been sent.");
+
+  document.getElementById("name").value = "";
+  document.getElementById("email").value = "";
+  document.getElementById("message").value = "";
+}
+</script>
+
+</body>
+</html>

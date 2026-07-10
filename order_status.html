@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Updates - FoodHub Nepal</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { background: #f5f5f5; color: #333; }
+        .container { max-width: 960px; margin: 0 auto; padding: 20px; }
+        .tracking-card { background: #fff; border-radius: 8px; padding: 28px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .page-actions { margin-bottom: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn { background: rgb(31, 102, 52); color: #fff; text-decoration: none; border: 0; border-radius: 6px; padding: 10px 16px; font-weight: 700; cursor: pointer; display: inline-block; }
+        .btn:hover { background: #174f28; }
+        .order-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 1px solid #eee; padding-bottom: 18px; margin-bottom: 22px; }
+        .order-number { font-size: 24px; font-weight: 800; color: rgb(31, 102, 52); }
+        .order-date { margin-top: 6px; color: #666; font-size: 14px; }
+        .order-status { display: inline-block; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; text-align: center; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-confirmed { background: #d4edda; color: #155724; }
+        .status-preparing { background: #e7f1ff; color: #084298; }
+        .status-ready { background: #e2f4ea; color: #146c43; }
+        .status-on_the_way { background: #cff4fc; color: #055160; }
+        .status-delivered { background: #d1e7dd; color: #0f5132; }
+        .status-cancelled { background: #f8d7da; color: #842029; }
+        .timeline { margin: 24px 0; }
+        .timeline-item { display: grid; grid-template-columns: 42px 1fr; gap: 14px; position: relative; min-height: 70px; }
+        .timeline-item:not(:last-child)::before { content: ""; position: absolute; left: 20px; top: 42px; bottom: 0; width: 3px; background: #ddd; }
+        .timeline-item.active:not(:last-child)::before { background: rgb(31, 102, 52); }
+        .timeline-dot { width: 42px; height: 42px; border-radius: 50%; background: #ddd; color: #777; display: flex; align-items: center; justify-content: center; font-weight: 800; z-index: 1; }
+        .timeline-item.active .timeline-dot { background: rgb(31, 102, 52); color: #fff; }
+        .timeline-content h3 { font-size: 17px; margin-bottom: 5px; }
+        .timeline-content p { color: #666; font-size: 14px; line-height: 1.5; }
+        .order-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 22px 0; }
+        .detail-box { background: #f8f9fa; border: 1px solid #eee; border-radius: 8px; padding: 14px; }
+        .detail-label { color: #666; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+        .detail-value { font-weight: 700; line-height: 1.4; }
+        .items { border-top: 1px solid #eee; padding-top: 18px; }
+        .items h2 { font-size: 20px; margin-bottom: 12px; }
+        .item-row, .total-row { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid #f0f0f0; }
+        .total-row { font-weight: 800; font-size: 18px; border-bottom: 0; border-top: 2px solid rgb(31, 102, 52); margin-top: 8px; }
+        .loading, .empty-state { text-align: center; padding: 38px 16px; color: #666; }
+        .spinner { display: inline-block; width: 34px; height: 34px; border: 4px solid #eee; border-top-color: rgb(31, 102, 52); border-radius: 50%; animation: spin 1s linear infinite; vertical-align: middle; margin-right: 10px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (max-width: 720px) {
+            .container { padding: 12px; }
+            .tracking-card { padding: 20px; }
+            .order-header, .item-row, .total-row { flex-direction: column; }
+            .order-details { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="navbar"></div>
+
+    <main class="container">
+        <div class="page-actions">
+            <a href="profile.html#orders" class="btn">Back to Orders</a>
+            <button type="button" class="btn" onclick="loadOrder()">Refresh Status</button>
+        </div>
+        <section class="tracking-card" id="trackingContainer">
+            <div class="loading"><span class="spinner"></span>Loading order updates...</div>
+        </section>
+    </main>
+
+    <script src="../assets/js/foodhub-api.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const orderId = params.get('order_id');
+        const statusSequence = ['pending', 'confirmed', 'preparing', 'ready', 'on_the_way', 'delivered'];
+        const statusLabels = {
+            pending: 'Pending',
+            confirmed: 'Confirmed',
+            preparing: 'Preparing',
+            ready: 'Ready for Pickup',
+            on_the_way: 'On the Way',
+            delivered: 'Delivered',
+            cancelled: 'Cancelled'
+        };
+        const statusDescriptions = {
+            pending: 'Your order was received and is waiting for restaurant confirmation.',
+            confirmed: 'The restaurant confirmed your order.',
+            preparing: 'Your food is being prepared.',
+            ready: 'Your order is packed and ready.',
+            on_the_way: 'Your order is out for delivery.',
+            delivered: 'Your order has been delivered.'
+        };
+
+        fetch('navbar.html').then(r => r.text()).then(html => {
+            document.getElementById('navbar').innerHTML = html;
+            document.querySelectorAll('#navbar script').forEach(script => eval(script.textContent));
+            if (typeof updateNavbar === 'function') updateNavbar();
+            if (typeof updateCartCount === 'function') updateCartCount();
+        });
+
+        async function loadOrder() {
+            const container = document.getElementById('trackingContainer');
+            if (!orderId) {
+                container.innerHTML = '<div class="empty-state">No order ID provided.</div>';
+                return;
+            }
+
+            container.innerHTML = '<div class="loading"><span class="spinner"></span>Loading order updates...</div>';
+
+            try {
+                const response = await FoodHubAPI.trackOrder(orderId);
+                if (!response.ok) {
+                    throw new Error(response.error || 'Order not found');
+                }
+                renderOrder(response.order);
+            } catch (error) {
+                container.innerHTML = `<div class="empty-state">${escapeHtml(error.message || 'Error loading order')}</div>`;
+            }
+        }
+
+        function renderOrder(order) {
+            const currentStatus = order.order_status || 'pending';
+            const statusIndex = statusSequence.indexOf(currentStatus);
+            const createdAt = order.created_at ? new Date(order.created_at.replace(' ', 'T')).toLocaleString() : '';
+            const timeline = currentStatus === 'cancelled'
+                ? `<div class="timeline-item active">
+                        <div class="timeline-dot">!</div>
+                        <div class="timeline-content">
+                            <h3>Cancelled</h3>
+                            <p>This order was cancelled.</p>
+                        </div>
+                   </div>`
+                : statusSequence.map((status, index) => {
+                    const active = statusIndex >= index;
+                    return `
+                        <div class="timeline-item ${active ? 'active' : ''}">
+                            <div class="timeline-dot">${active ? 'OK' : index + 1}</div>
+                            <div class="timeline-content">
+                                <h3>${escapeHtml(statusLabels[status])}</h3>
+                                <p>${escapeHtml(statusDescriptions[status])}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+            const items = Array.isArray(order.items) ? order.items : [];
+            const itemsHtml = items.map(item => {
+                const quantity = Number(item.quantity || 0);
+                const unitPrice = Number(item.unit_price || 0);
+                const total = Number(item.total || (quantity * unitPrice));
+                return `
+                    <div class="item-row">
+                        <span>${escapeHtml(item.name)} x ${quantity}</span>
+                        <span>Rs. ${total.toFixed(2)}</span>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('trackingContainer').innerHTML = `
+                <div class="order-header">
+                    <div>
+                        <div class="order-number">Order #${escapeHtml(order.order_number || order.order_id)}</div>
+                        <div class="order-date">${createdAt ? `Placed: ${escapeHtml(createdAt)}` : ''}</div>
+                    </div>
+                    <span class="order-status status-${escapeHtml(currentStatus)}">${escapeHtml(statusLabels[currentStatus] || currentStatus.replaceAll('_', ' '))}</span>
+                </div>
+
+                <div class="timeline">${timeline}</div>
+
+                <div class="order-details">
+                    <div class="detail-box">
+                        <div class="detail-label">Restaurant</div>
+                        <div class="detail-value">${escapeHtml(order.restaurant_name || 'Restaurant')}</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="detail-label">Customer</div>
+                        <div class="detail-value">${escapeHtml(order.customer_name || '')}</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="detail-label">Delivery Address</div>
+                        <div class="detail-value">${escapeHtml(order.delivery_address || '')}</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="detail-label">Estimated Delivery</div>
+                        <div class="detail-value">${escapeHtml(order.estimated_delivery_time || '30')} minutes</div>
+                    </div>
+                </div>
+
+                <div class="items">
+                    <h2>Order Items</h2>
+                    ${itemsHtml || '<div class="empty-state">No items found for this order.</div>'}
+                    <div class="total-row">
+                        <span>Total</span>
+                        <span>Rs. ${Number(order.total_amount || 0).toFixed(2)}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function escapeHtml(text) {
+            return String(text ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        loadOrder();
+    </script>
+</body>
+</html>

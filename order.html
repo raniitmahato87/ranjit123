@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Checkout - FoodHub Nepal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo img {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+        }
+
+        .logo span {
+            color: rgb(31, 102, 52);
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .nav-menu a:hover {
+            color: rgb(31, 102, 52);
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-login {
+            background: transparent;
+            color: rgb(31, 102, 52);
+            border: 2px solid rgb(31, 102, 52);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-login:hover {
+            background: rgb(31, 102, 52);
+            color: white;
+        }
+
+        .btn-signup {
+            background: rgb(31, 102, 52);
+            color: white;
+        }
+
+        .btn-signup:hover {
+            background: #1f6634;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: linear-gradient(135deg, rgb(31, 102, 52), rgb(100, 212, 119));
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        /* Forms Section */
+        .checkout-form {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 30px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 30px;
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+        }
+
+        .form-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: rgb(31, 102, 52);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: rgb(31, 102, 52);
+            box-shadow: 0 0 5px rgba(31, 102, 52, 0.3);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        /* Radio buttons for payment method */
+        .payment-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .payment-option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .payment-option:hover {
+            background: #f9f9f9;
+            border-color: rgb(31, 102, 52);
+        }
+
+        .payment-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+            accent-color: rgb(31, 102, 52);
+        }
+
+        .payment-option label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* Order Summary */
+        .order-summary {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 30px;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .summary-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: rgb(31, 102, 52);
+            margin-bottom: 20px;
+            border-bottom: 2px solid rgb(31, 102, 52);
+            padding-bottom: 10px;
+        }
+
+        .restaurant-info {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .restaurant-info h4 {
+            color: rgb(31, 102, 52);
+            margin-bottom: 5px;
+        }
+
+        .restaurant-info p {
+            font-size: 14px;
+            color: #666;
+            margin: 3px 0;
+        }
+
+        .summary-items {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .summary-item-name {
+            flex: 1;
+        }
+
+        .summary-item-qty {
+            color: #666;
+            margin: 0 10px;
+        }
+
+        .summary-item-price {
+            font-weight: bold;
+            min-width: 70px;
+            text-align: right;
+        }
+
+        .price-breakdown {
+            margin-bottom: 20px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .price-row.total {
+            font-size: 18px;
+            font-weight: bold;
+            color: rgb(31, 102, 52);
+            border-top: 2px solid rgb(31, 102, 52);
+            border-bottom: 2px solid rgb(31, 102, 52);
+            padding: 15px 0;
+            margin: 15px 0;
+        }
+
+        .btn-place-order {
+            width: 100%;
+            padding: 15px;
+            background: rgb(31, 102, 52);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-place-order:hover {
+            background: #1f6634;
+        }
+
+        .btn-place-order:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: rgb(31, 102, 52);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Footer */
+        footer {
+            background: #111;
+            color: white;
+            text-align: center;
+            padding: 25px;
+            margin-top: 60px;
+        }
+
+        .success-message {
+            display: none;
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .order-summary {
+                position: relative;
+                top: 0;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Shared Navbar -->
+    <div id="navbar"></div>
+    <script src="../assets/js/shared-navbar-loader.js"></script>
+
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>🛒 Checkout Your Order</h1>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Checkout Form -->
+        <div class="checkout-form">
+            <a href="menu.html" class="back-link">← Back to Menu</a>
+            
+            <div class="success-message" id="successMessage">
+                Order placed successfully! Admin will accept or reject it soon.
+            </div>
+
+            <!-- Delivery Address Section -->
+            <div class="form-section">
+                <div class="form-title">📍 Delivery Address</div>
+                
+                <div class="form-group">
+                    <label for="fullName">Full Name *</label>
+                    <input type="text" id="fullName" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number *</label>
+                    <input type="tel" id="phone" placeholder="Enter your phone number" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="city">City *</label>
+                        <input type="text" id="city" value="Butwal" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="area">Area/Locality *</label>
+                        <select id="area" required>
+                            <option>Select Area</option>
+                            <option>Butwal City Center</option>
+                            <option>Arjun Nagar</option>4
+
+
+
+                            
+                            <option>yogikuti</option>
+                            <option>nepalgunj Road</option>
+                            <option>tamnagar</option>
+                            <option>Tansen Road</option>
+                            <option>bailbas</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="address">Street Address *</label>
+                    <textarea id="address" placeholder="Enter your complete address (house number, street name, landmarks)" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="landmark">Landmark (Optional)</label>
+                    <input type="text" id="landmark" placeholder="e.g., Near Hospital, Opposite School">
+                </div>
+            </div>
+
+            <!-- Delivery Instructions Section -->
+            <div class="form-section">
+                <div class="form-title">📝 Delivery Instructions</div>
+
+                <div class="form-group">
+                    <label for="instructions">Special Instructions (Optional)</label>
+                    <textarea id="instructions" placeholder="e.g., Ring bell twice, Extra spicy, No onions, etc."></textarea>
+                </div>
+            </div>
+
+            <!-- Payment Method Section -->
+            <div class="form-section">
+                <div class="form-title">💳 Payment Method</div>
+
+                <div class="payment-options">
+                    <div class="payment-option">
+                        <input type="radio" id="cash" name="payment" value="cash" checked>
+                        <label for="cash">💵 Cash on Delivery</label>
+                    </div>
+
+                    <div class="payment-option">
+                        <input type="radio" id="esewa" name="payment" value="esewa">
+                        <label for="esewa">📱 eSewa</label>
+                    </div>
+
+                    <div class="payment-option">
+                        <input type="radio" id="fonepay" name="payment" value="fonepay">
+                        <label for="fonepay">📱 Fonepay</label>
+                    </div>
+
+                    <div class="payment-option">
+                        <input type="radio" id="card" name="payment" value="card">
+                        <label for="card">💳 Credit/Debit Card</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Terms & Conditions -->
+            <div class="form-section">
+                <div class="form-group">
+                    <input type="checkbox" id="terms" required>
+                    <label for="terms" style="display: margin-right: 5px;">
+                      <center> I agree to the terms and conditions</center>
+                    </label>
+                </div>
+            </div>
+        </div
+
+        <!-- Order Summary Sidebar -->
+        <div class="order-summary">
+            <div class="summary-title">📋 Order Summary</div>
+
+            <!-- Restaurant Info -->
+            <div class="restaurant-info">
+                <h4 id="restaurantName">Nepali Kitchen</h4>
+                <p id="restaurantLocation">📍 Butwal City Center</p>
+                <p id="deliveryTime">🕐 25-35 minutes</p>
+                <p id="restaurantRating">⭐ 5.0 (428 reviews)</p>
+            </div>
+
+            <!-- Items -->
+            <div class="summary-items" id="summaryItems">
+                <div style="text-align: center; color: #999; padding: 20px 0;">
+                    No items in order
+                </div>
+            </div>
+
+            <!-- Price Breakdown -->
+            <div class="price-breakdown">
+                <div class="price-row">
+                    <span>Subtotal</span>
+                    <span id="subtotal">Rs. 0</span>
+                </div>
+                <div class="price-row">
+                    <span>Delivery Charges</span>
+                    <span id="deliveryCharges">Rs. 50</span>
+                </div>
+
+                <div class="price-row total">
+                    <span>Total Amount</span>
+                    <span id="totalAmount">Rs. 0</span>
+                </div>
+            </div>
+
+            <button class="btn-place-order" onclick="placeOrder()">Place Order</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div style="background: #222; color: white; padding: 40px; text-align: center;">
+            <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin-bottom: 30px; text-align: left;">
+                <div>
+                    <h4 style="margin-bottom: 15px; font-size: 18px;">About FoodHub</h4>
+                    <ul style="list-style: none;">
+                        <li style="margin-bottom: 10px;"><a href="#" style="color: #aaa; text-decoration: none;">About Us</a></li>
+                        <li style="margin-bottom: 10px;"><a href="#" style="color: #aaa; text-decoration: none;">Blog</a></li>
+                        <li style="margin-bottom: 10px;"><a href="#" style="color: #aaa; text-decoration: none;">Careers</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="margin-bottom: 15px; font-size: 18px;">Support</h4>
+                    <ul style="list-style: none;">
+                        <li style="margin-bottom: 10px;"><a href="#" style="color: #aaa; text-decoration: none;">Help Center</a></li>
+                        <li style="margin-bottom: 10px;"><a href="#" style="color: #aaa; text-decoration: none;">Contact</a></li>
+                        <li style="margin-bottom: 10px;"><a href="#" style="color: #aaa; text-decoration: none;">FAQs</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="margin-bottom: 15px; font-size: 18px;">📞 Contact Us</h4>
+                    <p style="color: #aaa; margin-bottom: 5px;">📱 9802034008</p>
+                    <p style="color: #aaa; margin-bottom: 5px;">📱 9812345678</p>
+                    <p style="color: #aaa; margin-bottom: 15px;">📱 9823456789</p>
+                    <p style="color: #aaa;"><strong>🕐 Service Hours:</strong> 24hrs</p>
+                </div>
+            </div>
+            <div style="border-top: 1px solid #555; padding-top: 20px;">
+                <p style="color: #aaa;">© 2026 Food Hub Nepal — All rights reserved</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+            // Build order summary from real DB cart items (api/cart.php)
+
+        function getPendingOrderItem() {
+            // kept for backward compatibility with older menu implementations
+            const raw = sessionStorage.getItem('pendingOrderItem');
+            if (!raw) return null;
+            try {
+                const item = JSON.parse(raw);
+                if (!item || !item.name) return null;
+                return item;
+            } catch {
+                return null;
+            }
+        }
+
+        function getLocalCartItems() {
+            try {
+                const items = JSON.parse(localStorage.getItem('cartItems') || '[]');
+                return Array.isArray(items)
+                    ? items.filter(item => item && item.name && Number(item.price) > 0 && Number(item.quantity || 1) > 0)
+                    : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function getLocalCartRestaurantName(items) {
+            const firstItem = items[0] || {};
+            return firstItem.restaurant_name || firstItem.restaurant || 'FoodHub Restaurant';
+        }
+
+        function renderLocalCartSummary(items) {
+            const summaryItemsEl = document.getElementById('summaryItems');
+            const restaurantNameEl = document.getElementById('restaurantName');
+            let subtotal = 0;
+
+            restaurantNameEl.textContent = getLocalCartRestaurantName(items);
+            summaryItemsEl.innerHTML = items.map(item => {
+                const qty = Number(item.quantity || 1);
+                const itemTotal = Number(item.price) * qty;
+                subtotal += itemTotal;
+
+                return `
+                    <div class="summary-item">
+                        <span class="summary-item-name">${escapeHtml(item.name)}</span>
+                        <span class="summary-item-qty">x${qty}</span>
+                        <span class="summary-item-price">Rs. ${itemTotal}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const deliveryCharges = 50;
+            const tax = Math.round(subtotal * 0.13);
+            const totalAmount = subtotal + deliveryCharges + tax;
+
+            document.getElementById('subtotal').textContent = 'Rs. ' + subtotal;
+            document.getElementById('tax').textContent = 'Rs. ' + tax;
+            document.getElementById('totalAmount').textContent = 'Rs. ' + totalAmount;
+        }
+
+        async function fetchCartSummary() {
+            // api/cart.php is protected by login in require_login.php; it returns JSON:
+            // { ok:true, data:[{restaurant_id, restaurant_name, items:[...] }], count: N }
+            const res = await fetch('../api/cart.php', { method: 'GET' });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.ok) {
+                throw new Error(data.error || 'Failed to load cart');
+            }
+            return data;
+        }
+
+        async function initializeOrder() {
+            const summaryItemsEl = document.getElementById('summaryItems');
+            const restaurantNameEl = document.getElementById('restaurantName');
+
+            const pendingItem = getPendingOrderItem();
+            if (pendingItem && pendingItem.price) {
+                // legacy flow fallback
+                const qty = Number(pendingItem.quantity || 1);
+                const subtotal = Number(pendingItem.price) * qty;
+                const deliveryCharges = 50;
+                const tax = Math.round(subtotal * 0.13);
+                const totalAmount = subtotal + deliveryCharges + tax;
+
+                summaryItemsEl.innerHTML = `
+                    <div class="summary-item">
+                        <span class="summary-item-name">${escapeHtml(pendingItem.name)}</span>
+                        <span class="summary-item-qty">x${qty}</span>
+                        <span class="summary-item-price">Rs. ${subtotal}</span>
+                    </div>
+                `;
+
+                document.getElementById('subtotal').textContent = 'Rs. ' + subtotal;
+                document.getElementById('tax').textContent = 'Rs. ' + tax;
+                document.getElementById('totalAmount').textContent = 'Rs. ' + totalAmount;
+                restaurantNameEl.textContent = pendingItem.restaurant_name || 'FoodHub Restaurant';
+                return;
+            }
+
+            const localCartItems = getLocalCartItems();
+            if (localCartItems.length > 0) {
+                renderLocalCartSummary(localCartItems);
+                return;
+            }
+
+            // Real cart summary
+            try {
+                const cart = await fetchCartSummary();
+                const cartByRestaurant = Array.isArray(cart.data) ? cart.data : [];
+                if (cartByRestaurant.length === 0) {
+                    summaryItemsEl.innerHTML = '<div style="text-align:center;color:#999;padding:20px 0;">No items in order</div>';
+                    document.getElementById('subtotal').textContent = 'Rs. 0';
+                    document.getElementById('tax').textContent = 'Rs. 0';
+                    document.getElementById('totalAmount').textContent = 'Rs. 0';
+                    return;
+                }
+
+                // If order was started from menu.php, sessionStorage.restaurant_id will exist.
+                // Otherwise, fallback to first restaurant.
+                const preferredRestaurantId = sessionStorage.getItem('restaurant_id');
+                let restaurantGroup = cartByRestaurant[0];
+                if (preferredRestaurantId) {
+                    const match = cartByRestaurant.find(g => String(g.restaurant_id) === String(preferredRestaurantId));
+                    if (match) restaurantGroup = match;
+                }
+
+                const items = Array.isArray(restaurantGroup.items) ? restaurantGroup.items : [];
+                restaurantNameEl.textContent = restaurantGroup.restaurant_name || 'FoodHub Restaurant';
+
+                let subtotal = 0;
+                let html = '';
+                for (const item of items) {
+                    const qty = Number(item.quantity || 1);
+                    const unitPrice = Number(item.discount_price && Number(item.discount_price) > 0 ? item.discount_price : item.price || 0);
+                    const itemTotal = unitPrice * qty;
+                    subtotal += itemTotal;
+                    html += `
+                        <div class="summary-item">
+                            <span class="summary-item-name">${escapeHtml(item.name || '')}</span>
+                            <span class="summary-item-qty">×${qty}</span>
+                            <span class="summary-item-price">Rs. ${itemTotal}</span>
+                        </div>
+                    `;
+                }
+
+                const deliveryCharges = 50;
+                const tax = Math.round(subtotal * 0.13);
+                const totalAmount = subtotal + deliveryCharges + tax;
+
+                summaryItemsEl.innerHTML = html;
+                document.getElementById('subtotal').textContent = 'Rs. ' + subtotal;
+                document.getElementById('tax').textContent = 'Rs. ' + tax;
+                document.getElementById('totalAmount').textContent = 'Rs. ' + totalAmount;
+            } catch (e) {
+                summaryItemsEl.innerHTML = `<div style="text-align:center;color:#d32f2f;padding:20px 0;">${escapeHtml(e.message || 'Failed to load cart')}</div>`;
+            }
+        }
+
+        function validateForm() {
+            const fullName = document.getElementById('fullName').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const address = document.getElementById('address').value.trim();
+            const area = document.getElementById('area').value;
+            const terms = document.getElementById('terms').checked;
+
+            if (!fullName) {
+                alert('Please enter your full name');
+                return false;
+            }
+
+            if (!phone || phone.length < 10) {
+                alert('Please enter a valid phone number');
+                return false;
+            }
+
+            if (!address) {
+                alert('Please enter your delivery address');
+                return false;
+            }
+
+            if (area === 'Select Area') {
+                alert('Please select your area/locality');
+                return false;
+            }
+
+            if (!terms) {
+                alert('Please agree to terms and conditions');
+                return false;
+            }
+
+            return true;
+        }
+
+        async function placeOrder() {
+            const btn = document.querySelector('.btn-place-order');
+
+            if (!validateForm()) {
+                return;
+            }
+
+            const fullName = document.getElementById('fullName').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const address = document.getElementById('address').value.trim();
+            const deliveryArea = document.getElementById('area').value;
+            const instructions = document.getElementById('instructions').value;
+            const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+
+            const pendingItem = getPendingOrderItem();
+            const restaurantId = sessionStorage.getItem('restaurant_id');
+            const localCartItems = getLocalCartItems();
+            const items = [];
+
+            // Prefer real cart items from DB so Place Order always has correct `food_id`.
+            if (!pendingItem && localCartItems.length === 0) {
+                try {
+                    const cartRes = await fetch('../api/cart.php', { method: 'GET' });
+                    const cartData = await cartRes.json().catch(() => ({}));
+
+                    if (!cartRes.ok || !cartData.ok) {
+                        throw new Error(cartData.error || 'Failed to load cart');
+                    }
+
+                    const groups = Array.isArray(cartData.data) ? cartData.data : [];
+                    let group = groups[0];
+                    if (restaurantId) {
+                        const match = groups.find(g => String(g.restaurant_id) === String(restaurantId));
+                        if (match) group = match;
+                    }
+
+                    const groupItems = Array.isArray(group?.items) ? group.items : [];
+                    for (const item of groupItems) {
+                        const q = Number(item.quantity || 1);
+                        if (q > 0 && item.food_id) {
+                            items.push({ food_id: Number(item.food_id), quantity: q });
+                        }
+                    }
+                } catch (e) {
+                    alert(e.message || 'Cart load failed');
+                    btn.disabled = false;
+                    return;
+                }
+            } else {
+                if (pendingItem) {
+                    // legacy single-item fallback
+                    items.push({
+                        food_id: pendingItem.food_id ? Number(pendingItem.food_id) : null,
+                        name: pendingItem.name,
+                        price: Number(pendingItem.price),
+                        quantity: Number(pendingItem.quantity || 1)
+                    });
+                } else {
+                    for (const item of localCartItems) {
+                        items.push({
+                            food_id: item.food_id ? Number(item.food_id) : null,
+                            name: item.name,
+                            price: Number(item.price),
+                            quantity: Number(item.quantity || 1)
+                        });
+                    }
+                }
+            }
+
+
+            if (!restaurantId && !pendingItem && localCartItems.length === 0) {
+                alert('Restaurant not found for this order.');
+                return;
+            }
+            if (items.length === 0) {
+                alert('Cart is empty.');
+                return;
+            }
+
+            const payload = {
+                restaurant_id: restaurantId ? Number(restaurantId) : null,
+                restaurant_name: pendingItem ? pendingItem.restaurant_name : getLocalCartRestaurantName(localCartItems),
+                items,
+                payment_method: paymentMethod === 'cash' || paymentMethod === 'card' ? paymentMethod : 'online',
+                customer_name: fullName,
+                customer_phone: phone,
+                delivery_address: address,
+                delivery_city: deliveryArea,
+                special_instructions: instructions,
+            };
+
+            btn.disabled = true;
+            try {
+                const res = await fetch('../api/order.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json();
+
+                if (!data.ok) {
+                    throw new Error(data.error || 'Order failed');
+                }
+
+                const successMsg = document.getElementById('successMessage');
+                successMsg.style.display = 'block';
+
+                alert(`ORDER PLACED!\nOrder ID: ${data.order_id}\nTotal: Rs. ${data.total_amount}`);
+
+                // Clear cart after success
+                sessionStorage.removeItem('orderData');
+                sessionStorage.removeItem('currentRestaurant');
+                sessionStorage.removeItem('restaurant_id');
+                sessionStorage.removeItem('pendingOrderItem');
+                localStorage.removeItem('cartItems');
+                window.updateCartCountEvent?.();
+
+                setTimeout(() => {
+                    window.location.href = `order_status.html?order_id=${encodeURIComponent(data.order_id)}`;
+                }, 1200);
+            } catch (e) {
+                alert(e.message || 'Order failed');
+                btn.disabled = false;
+            }
+        }
+
+        function escapeHtml(text) {
+            return String(text ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+
+        // Initialize on page load
+        window.onload = function() {
+            initializeOrder();
+        };
+    </script>
+</body>
+</html>
